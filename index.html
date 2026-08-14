@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10131a">
+  <title>Marcador 1–500</title>
+  <style>
+    :root { color-scheme: dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: #10131a; color: #eef2ff; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    main { width: min(1100px, calc(100% - 28px)); margin: 28px auto; padding-bottom: env(safe-area-inset-bottom); }
+    h1 { margin: 0 0 8px; font-size: clamp(1.65rem, 7vw, 2.4rem); }
+    .sub { margin: 0 0 18px; color: #aeb9d0; }
+    .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 14px; background: #1a2030; border: 1px solid #2b3650; border-radius: 12px; position: sticky; top: 10px; z-index: 2; }
+    #progress { flex: 1; min-width: 145px; font-weight: 700; }
+    .track { width: min(220px, 100%); height: 9px; border-radius: 20px; overflow: hidden; background: #303a50; }
+    #fill { height: 100%; width: 0%; background: linear-gradient(90deg, #5a8cff, #7cddaa); transition: width .2s ease; }
+    button { cursor: pointer; border: 1px solid #3b4c70; color: #eef2ff; background: #273451; border-radius: 8px; padding: 9px 12px; font: inherit; }
+    button:active { transform: scale(.98); }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 9px; margin-top: 18px; }
+    label { display: flex; align-items: center; gap: 10px; min-height: 46px; padding: 10px 12px; border: 1px solid #2b3650; border-radius: 9px; background: #171d2a; cursor: pointer; user-select: none; transition: background .12s, border-color .12s; }
+    label:has(input:checked) { color: #dfffee; background: #16382e; border-color: #46c989; }
+    input { width: 19px; height: 19px; accent-color: #46c989; }
+    .number { font-variant-numeric: tabular-nums; font-weight: 700; }
+    .note { color: #93a1bd; font-size: .9rem; margin: 16px 0 0; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Marcador de 1 a 500</h1>
+    <p class="sub">Marca cada número. O teu progresso fica guardado neste Safari.</p>
+    <section class="bar" aria-label="Controlos">
+      <span id="progress">0 de 500 marcados</span>
+      <div class="track" aria-hidden="true"><div id="fill"></div></div>
+      <button id="markAll" type="button">Marcar todos</button>
+      <button id="clearAll" type="button">Limpar</button>
+    </section>
+    <section id="grid" class="grid" aria-label="Números de 1 a 500"></section>
+    <p class="note">No iPhone: Partilhar → Adicionar ao ecrã principal, para usar como uma app.</p>
+  </main>
+  <script>
+    const key = 'marcador-1-500';
+    const grid = document.querySelector('#grid');
+    const progress = document.querySelector('#progress');
+    const fill = document.querySelector('#fill');
+    let selected = new Set(JSON.parse(localStorage.getItem(key) || '[]'));
+    for (let n = 1; n <= 500; n++) {
+      const label = document.createElement('label');
+      const input = document.createElement('input');
+      input.type = 'checkbox'; input.value = n; input.checked = selected.has(n);
+      input.addEventListener('change', () => { input.checked ? selected.add(n) : selected.delete(n); saveAndUpdate(); });
+      const number = document.createElement('span');
+      number.className = 'number'; number.textContent = n;
+      label.append(input, number); grid.appendChild(label);
+    }
+    function saveAndUpdate() {
+      localStorage.setItem(key, JSON.stringify([...selected]));
+      progress.textContent = `${selected.size} de 500 marcados`;
+      fill.style.width = `${selected.size / 5}%`;
+    }
+    function setAll(checked) {
+      selected = new Set(checked ? Array.from({length: 500}, (_, i) => i + 1) : []);
+      document.querySelectorAll('input').forEach(input => input.checked = checked);
+      saveAndUpdate();
+    }
+    document.querySelector('#markAll').addEventListener('click', () => setAll(true));
+    document.querySelector('#clearAll').addEventListener('click', () => setAll(false));
+    saveAndUpdate();
+  </script>
+</body>
+</html>
